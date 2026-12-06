@@ -11,7 +11,7 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-           - name: Clone upstream and merge PRs
+      - name: Clone upstream and merge PRs
         shell: pwsh
         run: |
           git config --global user.email "ci@example.com"
