@@ -11,17 +11,21 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - name: Clone upstream and merge PRs
+           - name: Clone upstream and merge PRs
         shell: pwsh
         run: |
           git config --global user.email "ci@example.com"
           git config --global user.name "ci"
           git clone https://github.com/gamingwithhomie/larp.git src
           cd src
+          git checkout 459db1396fe1703265add4bccf81753bbd016c0c
           foreach ($n in "${{ inputs.prs }}".Split(" ", [StringSplitOptions]::RemoveEmptyEntries)) {
             git fetch origin pull/$n/head:pr-$n
             git merge --no-ff --no-edit pr-$n
-            if ($LASTEXITCODE -ne 0) { throw "Merge conflict in PR #$n" }
+            if ($LASTEXITCODE -ne 0) {
+              git diff --diff-filter=U
+              throw "Merge conflict in PR #$n"
+            }
           }
 
       - name: Build
