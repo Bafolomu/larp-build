@@ -18,7 +18,7 @@ jobs:
           git config --global user.name "ci"
           git clone https://github.com/gamingwithhomie/larp.git src
           cd src
-          git checkout 459db1396fe1703265add4bccf81753bbd016c0c
+          git checkout v1.1.8-amd
           foreach ($n in "${{ inputs.prs }}".Split(" ", [StringSplitOptions]::RemoveEmptyEntries)) {
             git fetch origin pull/$n/head:pr-$n
             git merge --no-ff --no-edit pr-$n
