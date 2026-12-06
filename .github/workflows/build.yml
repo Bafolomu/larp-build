@@ -24,19 +24,21 @@ jobs:
             git merge --no-ff --no-edit pr-$n
             if ($LASTEXITCODE -ne 0) {
               $conflicts = "$(git diff --name-only --diff-filter=U)".Trim()
-              if ($n -eq "572" -and $conflicts -eq "crates/larp-gpu/src/pipeline/make.rs") {
-                $p = "crates/larp-gpu/src/pipeline/make.rs"
-                $t = [IO.File]::ReadAllText($p)
+              $p = (Resolve-Path "crates/larp-gpu/src/pipeline/make.rs").Path
+              $t = [IO.File]::ReadAllText($p)
+              $hunks = [regex]::Matches($t, '(?m)^<<<<<<< ').Count
+              $isTests = $t -match '(?s)=======\r?\n\s*fn parse_multi_drop_handles_opt_in_values'
+              if ($n -eq "572" -and $conflicts -eq "crates/larp-gpu/src/pipeline/make.rs" -and $hunks -eq 1 -and $isTests) {
                 $t = $t -replace '(?m)^<<<<<<< HEAD\r?\n', ''
                 $t = $t -replace '(?m)^=======\r?\n', "    }`n`n    #[test]`n"
                 $t = $t -replace '(?m)^>>>>>>> pr-572\r?\n', ''
-                if ($t -match '(?m)^(<<<<<<<|=======|>>>>>>>)') { throw "Markers remain in $p" }
+                if ($t -match '(?m)^(<<<<<<<|=======|>>>>>>>)') { throw "Markers remain in make.rs" }
                 [IO.File]::WriteAllText($p, $t)
                 git add $p
                 git commit --no-edit
               } else {
                 git diff --diff-filter=U
-                throw "Merge conflict in PR #$n"
+                throw "Merge conflict in PR #$n that needs manual resolution"
               }
             }
           }
